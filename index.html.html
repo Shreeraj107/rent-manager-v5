@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rent Manager Pro v5</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <header>
+        <h1 class="glow-text">Rent Manager <span style="color:var(--primary)">v5</span></h1>
+        <button id="themeToggle" class="btn-icon">🌓</button>
+    </header>
+
+    <!-- TAB 1: HOME (2D Dashboard) -->
+    <div id="view-home" class="view active container">
+        <div class="hero-card">
+            <div class="hero-title">2026 Collection Target</div>
+            <div class="hero-stats"><span id="collectedRent">₹0</span> / <span id="targetRent" style="font-size:1.2rem; color:var(--text-sub)">₹0</span></div>
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+
+        <h3 style="margin-top:20px; margin-bottom:10px; font-size:0.9rem; color:var(--danger);">CRITICAL ARREARS</h3>
+        <div id="topPendingShop" class="card status-unpaid" style="border-color: var(--danger);">
+            <!-- Populated via JS -->
+        </div>
+
+        <div class="analytics-tabs">
+            <button class="tab-btn active" onclick="switchAnalytics('rank')">Rank</button>
+            <button class="tab-btn" onclick="switchAnalytics('deposits')">Deposits</button>
+            <button class="tab-btn" onclick="switchAnalytics('share')">Revenue %</button>
+        </div>
+        <div id="analyticsContent" class="analytics-content"></div>
+    </div>
+
+    <!-- TAB 2: RENT (3D Isometric Street) -->
+    <div id="view-rent" class="view">
+        <div class="isometric-world">
+            <div class="road"></div>
+            <!-- Shops injected here by app.js -->
+            <div id="shop3DContainer"></div>
+        </div>
+    </div>
+
+    <!-- TAB 3: SETTINGS -->
+    <div id="view-settings" class="view container">
+        <div class="card">
+            <h3>Payment Modes</h3>
+            <div id="paymentModesList"></div>
+            <button class="btn btn-outline" style="margin-top:10px;">+ Add Mode</button>
+        </div>
+        <div class="card" style="margin-top:20px;">
+            <h3>Google Sheets Sync</h3>
+            <p style="font-size:0.8rem; color:var(--text-sub)">Status: <span style="color:var(--success)">Connected</span></p>
+            <button class="btn btn-primary" style="margin-top:10px;" onclick="forceSync()">Force Sync Now</button>
+        </div>
+    </div>
+
+    <!-- SHOP DETAIL LEDGER (Hidden by default) -->
+    <div id="view-detail" class="view container" style="display:none; z-index: 100; position: absolute; top: 0; background: var(--bg-color); min-height: 100vh; width: 100%;">
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px; padding-top:20px;">
+            <button class="btn-icon" onclick="closeDetail()">←</button>
+            <h2 id="detailShopName" style="font-weight:800; font-size:1.4rem;">Shop Name</h2>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Total Pending</div>
+                <div id="detailTotalPending" class="stat-val text-red">₹0</div>
+            </div>
+        </div>
+        <button class="btn btn-outline" style="margin-bottom: 15px">⚙️ Shop Settings</button>
+        <div id="yearsContainer"></div>
+    </div>
+
+    <!-- PAYMENT MODAL with Corner Toggle -->
+    <div id="modalPayment" class="modal-overlay">
+        <div class="modal-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                <h3 class="modal-title" style="margin:0;">Receive Rent</h3>
+                <div class="toggle-pill">
+                    <button id="btnToggleFull" class="toggle-opt active" onclick="setPaymentType('full')">Full</button>
+                    <button id="btnTogglePartial" class="toggle-opt" onclick="setPaymentType('partial')">Partial</button>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Date</label>
+                <input type="date" id="inpPayDate" class="modal-input">
+            </div>
+
+            <!-- Partial Payment Controls -->
+            <div id="partialControls" style="display:none; margin-bottom:20px; background:var(--bg-card); padding:15px; border-radius:12px;">
+                <label class="input-label">Amount Received (₹)</label>
+                <input type="number" id="inpPartialAmount" class="modal-input" style="font-size:1.5rem; font-weight:bold; color:var(--success);">
+                <input type="range" id="sliderPartial" min="0" max="100" value="0" style="width:100%; margin-top:10px;">
+                <div style="text-align:right; font-size:0.8rem; color:var(--text-sub); margin-top:5px;">Remaining: ₹<span id="lblRemaining">0</span></div>
+            </div>
+
+            <label class="input-label" style="margin-bottom:10px;">Payment Mode</label>
+            <div class="payment-grid" id="paymentGridModes">
+                <!-- Modes generated via JS -->
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-outline" onclick="closeModal('modalPayment')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePayment()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('home')">🏠<br>Home</div>
+        <div class="nav-item" onclick="switchTab('rent')">🗺️<br>Rent</div>
+        <div class="nav-item" onclick="switchTab('settings')">⚙️<br>Settings</div>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+</html>
