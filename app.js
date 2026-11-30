@@ -1,7 +1,7 @@
 // ==========================================
 // 1. CONFIGURATION & STATE
 // ==========================================
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwaIsH9qATxiNtaKnFi2ox0zo2wbU5G_ZTfe5hOsRmq35Kju8N0b_vPdDhwH62OkB-R/exec"; // Paste your Google Web App URL here
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwaIsH9qATxiNtaKnFi2ox0zo2wbU5G_ZTfe5hOsRmq35Kju8N0b_vPdDhwH62OkB-R/exec";
 const DB_KEY = 'RentManager_v5';
 
 let shops = JSON.parse(localStorage.getItem(DB_KEY)) || [];
@@ -36,7 +36,6 @@ async function syncToSheet(payload) {
 
 async function forceSync() {
     alert("Background sync triggered. Check Google Sheets in a few seconds.");
-    // In a full offline-first build, this would replay a queue of failed requests.
 }
 
 // ==========================================
@@ -49,11 +48,28 @@ document.getElementById('themeToggle').onclick = () => {
 };
 
 function switchTab(tabId) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById(`view-${tabId}`).classList.add('active');
-    event.currentTarget.classList.add('active');
+    // Hide all views explicitly
+    document.querySelectorAll('.view').forEach(v => {
+        v.classList.remove('active');
+        v.style.display = 'none'; // Force hide
+    });
     
+    // Remove active state from nav icons
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    
+    // Show only the selected view
+    const targetView = document.getElementById(`view-${tabId}`);
+    if(targetView) {
+        targetView.classList.add('active');
+        targetView.style.display = 'block'; // Force show
+    }
+    
+    // Update nav icon color
+    if(event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
+    
+    // Trigger specific render functions
     if(tabId === 'home') renderDashboard();
     if(tabId === 'rent') render3DStreet();
     if(tabId === 'settings') renderSettings();
@@ -68,7 +84,6 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function getDuesForMonth(shop, year, monthIdx) {
     let rent = shop.baseRent || 0;
     let gst = shop.gst || 0;
-    // (Logic for historical rentChanges would apply here if added to settings)
     return { rent, gst, total: rent + gst };
 }
 
@@ -107,14 +122,12 @@ function renderDashboard() {
     let maxPending = -1;
 
     shops.forEach(shop => {
-        // Find top pending shop
         const arrears = calculateShopArrears(shop);
         if (arrears.totalPending > maxPending) {
             maxPending = arrears.totalPending;
             topPendingShop = { ...shop, ...arrears };
         }
 
-        // Calculate progress meter for active year
         if (shop.occupancy === 'Active') {
             const yData = shop.years.find(y => y.year === activeYear);
             if (yData) {
@@ -160,7 +173,13 @@ function renderDashboard() {
 
 function switchAnalytics(type) {
     document.querySelectorAll('.analytics-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    
+    // Make sure event exists before trying to use it (handles initial boot)
+    if(event && event.currentTarget && event.currentTarget.classList) {
+        event.currentTarget.classList.add('active');
+    } else {
+         document.querySelector('.analytics-tabs .tab-btn').classList.add('active'); // Default to first
+    }
     
     const content = document.getElementById('analyticsContent');
     content.innerHTML = ''; // Clear
@@ -180,7 +199,6 @@ function switchAnalytics(type) {
         html += sorted.length === 0 ? '<p style="color:var(--success); text-align:center;">All active shops are fully paid!</p>' : '</div>';
         content.innerHTML = html;
     }
-    // Logic for deposits, share, etc., can be mapped here similarly
 }
 
 // ==========================================
@@ -303,17 +321,13 @@ function openPaymentModal(year, monthIdx) {
     const status = shop.years.find(y => y.year === year).months[monthIdx];
     currentDue = getDuesForMonth(shop, year, monthIdx).total;
 
-    // Populate Payment Modes Grid
     const grid = document.getElementById('paymentGridModes');
     grid.innerHTML = paymentModes.map((m, i) => `
         <div style="background:var(--bg-color); padding:10px; border-radius:12px; border:2px solid var(--border); text-align:center; font-size:0.8rem; font-weight:600; cursor:pointer;"
              onclick="selectMode(this, '${m}')" class="mode-btn ${i===0?'active-mode':''}">${m}</div>
     `).join('');
 
-    // Pre-fill if editing
     document.getElementById('inpPayDate').value = status ? status.date : new Date().toISOString().split('T')[0];
-    
-    // Setup Slider
     document.getElementById('sliderPartial').max = currentDue;
     
     if (status && status.status === 'PARTIAL') {
@@ -362,7 +376,6 @@ function savePayment() {
     const dateValue = document.getElementById('inpPayDate').value;
     const statusType = balance > 0 ? "PARTIAL" : "PAID";
 
-    // Update Local State
     const yObj = shop.years.find(y => y.year === tempYear);
     yObj.months[tempMonthIdx] = {
         status: statusType,
@@ -376,7 +389,6 @@ function savePayment() {
     closeModal('modalPayment');
     renderShopLedger();
 
-    // Sync to Google Sheets
     syncToSheet({
         action: 'upsert_payment',
         shopId: shop.id,
@@ -397,7 +409,6 @@ function savePayment() {
 // ==========================================
 function checkAutoRollover() {
     const today = new Date();
-    // 5 days before New Year (Dec 27+)
     if (today.getMonth() === 11 && today.getDate() >= 27) {
         const nextYear = today.getFullYear() + 1;
         let updated = false;
@@ -417,6 +428,5 @@ function renderSettings() {
     ).join('');
 }
 
-// Run on boot
 checkAutoRollover();
 switchTab('home');
