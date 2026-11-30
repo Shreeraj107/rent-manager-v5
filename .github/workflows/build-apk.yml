@@ -13,11 +13,21 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Install Capacitor
+      - name: Install Capacitor & Configure Live Server
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Rent Manager" "com.rent.manager.v5" --web-dir .
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.rent.manager.v5",
+            "appName": "Rent Manager",
+            "webDir": ".",
+            "server": {
+              "url": "https://shreeraj107.github.io/rent-manager-v5/",
+              "cleartext": false
+            }
+          }
+          EOF
           npx cap add android
 
       - name: Setup Java & Gradle
