@@ -19,7 +19,7 @@ jobs:
           cp index.html style.css app.js manifest.json sw.js www/ 2>/dev/null || true
           [ -f icon.png ] && cp icon.png www/ || true
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.rent.manager.v5",
@@ -32,6 +32,13 @@ jobs:
           }
           EOF
           npx cap add android
+          cat << 'EOF' >> android/app/build.gradle
+
+          configurations.configureEach {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
+          EOF
 
       - name: Setup Java & Gradle
         uses: actions/setup-java@v4
@@ -43,6 +50,7 @@ jobs:
         run: |
           npx cap sync android
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK Release
