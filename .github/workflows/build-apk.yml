@@ -15,13 +15,16 @@ jobs:
 
       - name: Install Capacitor & Configure Live Server
         run: |
+          mkdir -p www
+          cp index.html style.css app.js manifest.json sw.js www/ 2>/dev/null || true
+          [ -f icon.png ] && cp icon.png www/ || true
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.rent.manager.v5",
             "appName": "Rent Manager",
-            "webDir": ".",
+            "webDir": "www",
             "server": {
               "url": "https://shreeraj107.github.io/rent-manager-v5/",
               "cleartext": false
