@@ -1,0 +1,39 @@
+name: Build Android APK
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Rent Manager" "com.rent.manager.v5" --web-dir .
+          npx cap add android
+
+      - name: Setup Java & Gradle
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK Release
+        uses: actions/upload-artifact@v3
+        with:
+          name: RentManager-v5-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
