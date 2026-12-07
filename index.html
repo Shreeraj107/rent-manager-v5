@@ -56,7 +56,7 @@
             transition: background-color 0.4s ease;
         }
 
-        /* Ambient Glows (Inspired by Image 2) */
+        /* Ambient Glows */
         .ambient-bottom { 
             position: fixed; bottom: -10vh; left: 0; right: 0; height: 60vh; 
             background: radial-gradient(circle at bottom center, rgba(16, 185, 129, var(--ambient-alpha)), transparent var(--ambient-spread)); 
@@ -148,7 +148,7 @@
             position: relative;
         }
         .section-divider::before, .section-divider::after {
-            content: ''; position: absolute; top: 50%; width: 25%; height: 1px; background: var(--glass-border);
+            content: ''; position: absolute; top: 50%; width: 20%; height: 1px; background: var(--glass-border);
         }
         .section-divider::before { left: 0; }
         .section-divider::after { right: 0; }
@@ -274,7 +274,8 @@
         </div>
 
         <div class="bento-tabs">
-            <div class="bento-tab active" onclick="switchBento('rank')">Rank</div>
+            <div class="bento-tab active" onclick="switchBento('rank')">Rank Amount</div>
+            <div class="bento-tab" onclick="switchBento('months')">Rank by Months</div>
             <div class="bento-tab" onclick="switchBento('deposits')">Deposits</div>
             <div class="bento-tab" onclick="switchBento('revenue')">Revenue %</div>
         </div>
@@ -431,63 +432,6 @@
         </div>
     </div>
 
-    <!-- MODAL: SHOP SETTINGS (INCREMENTS) -->
-    <div id="modal-shop-settings" class="modal-overlay">
-        <div class="modal-sheet">
-            <h2 class="modal-title">Shop Settings</h2>
-            
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px;">
-                <div class="input-group">
-                    <label class="input-label">Current Active Rent (₹)</label>
-                    <input type="number" id="edit-shop-rent" class="input-field" readonly style="opacity: 0.7;">
-                </div>
-                <div class="input-group">
-                    <label class="input-label">Current Active GST (₹)</label>
-                    <input type="number" id="edit-shop-gst" class="input-field" readonly style="opacity: 0.7;">
-                </div>
-            </div>
-
-            <div class="input-group" style="margin-bottom:15px;">
-                <label class="input-label">Security Deposit (₹)</label>
-                <input type="number" id="edit-shop-deposit" class="input-field" placeholder="0">
-            </div>
-
-            <div style="margin: 25px 0; border-top: 1px solid var(--glass-border);"></div>
-            <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:8px;">Schedule New Rate</h3>
-            <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:20px;">Set a new rent/GST amount effective from a specific month and year. This preserves all historical entries.</p>
-            
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom: 15px;">
-                <div class="input-group">
-                    <label class="input-label">Effective Year</label>
-                    <input type="number" id="inc-year" class="input-field" placeholder="e.g. 2026">
-                </div>
-                <div class="input-group">
-                    <label class="input-label">Effective Month</label>
-                    <select id="inc-month" class="input-field" style="appearance:none;">
-                        <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option><option value="3">Apr</option>
-                        <option value="4">May</option><option value="5">Jun</option><option value="6">Jul</option><option value="7">Aug</option>
-                        <option value="8">Sep</option><option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
-                    </select>
-                </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                <div class="input-group">
-                    <label class="input-label">New Rent (₹)</label>
-                    <input type="number" id="inc-rent" class="input-field">
-                </div>
-                <div class="input-group">
-                    <label class="input-label">New GST (₹)</label>
-                    <input type="number" id="inc-gst" class="input-field" placeholder="0">
-                </div>
-            </div>
-
-            <div style="display:flex; gap:12px; margin-top:30px;">
-                <button class="btn btn-outline" onclick="closeModal('modal-shop-settings')">Cancel</button>
-                <button class="btn btn-primary" onclick="saveShopIncrement()">Save Update</button>
-            </div>
-        </div>
-    </div>
-
     <!-- MODAL: RECEIVE PAYMENT -->
     <div id="modal-payment" class="modal-overlay">
         <div class="modal-sheet">
@@ -523,56 +467,77 @@
         </div>
     </div>
 
-    <!-- MODAL: SHOP SETTINGS (RENT INCREMENTS) -->
+    <!-- MODAL: COMPREHENSIVE SHOP SETTINGS (Start Date & Increments) -->
     <div id="modal-shop-settings" class="modal-overlay">
         <div class="modal-sheet">
             <h2 class="modal-title">Shop Settings</h2>
             
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                <div class="input-group">
-                    <label class="input-label">Base Rent (₹)</label>
-                    <input type="number" id="edit-base-rent" class="input-field">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px;">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Current Active Rent (₹)</label>
+                    <input type="number" id="edit-shop-rent" class="input-field" readonly style="opacity: 0.7;">
                 </div>
-                <div class="input-group">
-                    <label class="input-label">Base GST (₹)</label>
-                    <input type="number" id="edit-base-gst" class="input-field">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Current Active GST (₹)</label>
+                    <input type="number" id="edit-shop-gst" class="input-field" readonly style="opacity: 0.7;">
                 </div>
             </div>
 
-            <div class="section-divider">FUTURE UPDATE</div>
+            <div class="input-group" style="margin-bottom:20px;">
+                <label class="input-label">Security Deposit (₹)</label>
+                <input type="number" id="edit-shop-deposit" class="input-field" placeholder="0">
+            </div>
+
+            <!-- TENANCY START DATE SECTION -->
+            <div class="section-divider">TENANCY START DATE</div>
+            <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:15px; line-height: 1.4;">Select the month/year the shop joined. Pre-tenancy months are ignored in arrears and revenue logic.</p>
             
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                <div class="input-group">
-                    <label class="input-label">Effective Year</label>
-                    <input type="number" id="inc-year" class="input-field" placeholder="e.g. 2027">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom: 25px;">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Start Year</label>
+                    <input type="number" id="edit-start-year" class="input-field" placeholder="e.g. 2026">
                 </div>
-                <div class="input-group">
-                    <label class="input-label">Effective Month</label>
-                    <select id="inc-month" class="input-field" style="appearance:none;">
-                        <option value="0">Jan</option><option value="1">Feb</option>
-                        <option value="2">Mar</option><option value="3">Apr</option>
-                        <option value="4">May</option><option value="5">Jun</option>
-                        <option value="6">Jul</option><option value="7">Aug</option>
-                        <option value="8">Sep</option><option value="9">Oct</option>
-                        <option value="10">Nov</option><option value="11">Dec</option>
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Start Month</label>
+                    <select id="edit-start-month" class="input-field" style="appearance:none;">
+                        <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option><option value="3">Apr</option>
+                        <option value="4">May</option><option value="5">Jun</option><option value="6">Jul</option><option value="7">Aug</option>
+                        <option value="8">Sep</option><option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
                     </select>
                 </div>
             </div>
+
+            <div class="section-divider">SCHEDULE NEW RATE</div>
+            <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:15px; line-height: 1.4;">Set a new rent/GST amount effective from a specific month and year, preserving historical entries.</p>
             
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                <div class="input-group">
-                    <label class="input-label">New Rent (₹)</label>
-                    <input type="number" id="inc-rent" class="input-field" placeholder="New Amount">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom: 15px;">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Effective Year</label>
+                    <input type="number" id="inc-year" class="input-field" placeholder="e.g. 2026">
                 </div>
-                <div class="input-group">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Effective Month</label>
+                    <select id="inc-month" class="input-field" style="appearance:none;">
+                        <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option><option value="3">Apr</option>
+                        <option value="4">May</option><option value="5">Jun</option><option value="6">Jul</option><option value="7">Aug</option>
+                        <option value="8">Sep</option><option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">New Rent (₹)</label>
+                    <input type="number" id="inc-rent" class="input-field">
+                </div>
+                <div class="input-group" style="margin:0;">
                     <label class="input-label">New GST (₹)</label>
-                    <input type="number" id="inc-gst" class="input-field" placeholder="New Amount">
+                    <input type="number" id="inc-gst" class="input-field" placeholder="0">
                 </div>
             </div>
 
-            <div style="display:flex; gap:12px; margin-top:20px;">
+            <div style="display:flex; gap:12px; margin-top:30px;">
                 <button class="btn btn-outline" onclick="closeModal('modal-shop-settings')">Cancel</button>
-                <button class="btn btn-primary" onclick="saveShopSettings()">Save Changes</button>
+                <button class="btn btn-primary" onclick="saveShopSettings()">Save Updates</button>
             </div>
         </div>
     </div>
@@ -657,11 +622,9 @@
             return alert("You are offline. Cannot push sync right now.");
         }
         
-        // 1. Clear out all pending outdated requests
         syncQueue = [];
         localStorage.setItem(QUEUE_KEY, JSON.stringify(syncQueue));
         
-        // 2. Package the entire current portfolio state into one master request
         const masterPayload = { action: 'force_sync', data: shops };
         
         try {
@@ -725,7 +688,7 @@
 
     function updateAmbientGlow(val) {
         settings.ambientGlow = val;
-        let opacity = (val / 100) * 0.4; // Max 0.4 opacity for glows
+        let opacity = (val / 100) * 0.4; 
         document.querySelector('.ambient-bottom').style.background = `radial-gradient(circle at bottom center, rgba(16, 185, 129, ${opacity}), transparent 70%)`;
         document.querySelector('.ambient-top').style.background = `radial-gradient(circle at center, rgba(79, 70, 229, ${opacity}), transparent 60%)`;
         saveData();
@@ -759,38 +722,6 @@
         saveData();
     }
 
-    function checkNotifications() {
-        if (!("Notification" in window) || !settings.notificationsEnabled || Notification.permission !== "granted") return;
-        
-        const thresholdMonths = parseInt(settings.notifyMonths) || 6;
-        const repeatMs = (parseInt(settings.notifyDays) || 7) * 86400000;
-        const now = Date.now();
-        
-        let pendingAlerts = [];
-        let dataUpdated = false;
-
-        shops.forEach(shop => {
-            if (shop.status === 'active') {
-                let stats = calculateShopArrears(shop);
-                if (stats.missedCount >= thresholdMonths) {
-                    let lastNotified = shop.lastNotified || 0;
-                    if ((now - lastNotified) >= repeatMs) {
-                        pendingAlerts.push(`${shop.name} (₹${stats.totalPending.toLocaleString()})`);
-                        shop.lastNotified = now;
-                        dataUpdated = true;
-                    }
-                }
-            }
-        });
-
-        if (pendingAlerts.length > 0) {
-            if (dataUpdated) saveData();
-            new Notification("Rent Manager Arrears Alert", {
-                body: `${pendingAlerts.length} shop(s) missed ${thresholdMonths}+ months:\n${pendingAlerts.join(", ")}`
-            });
-        }
-    }
-
     /* =========================================================================
        UI NAVIGATION & MODALS
        ========================================================================= */
@@ -810,7 +741,7 @@
         
         let target = document.getElementById(`view-${tabId}`);
         target.style.display = 'block';
-        void target.offsetWidth; // Reflow
+        void target.offsetWidth; 
         target.classList.add('active');
         
         appState.activeTab = tabId;
@@ -863,7 +794,12 @@
 
         shop.years.forEach(yData => {
             yData.months.forEach((mStatus, idx) => {
+                // Ignore future months
                 if (yData.year > currentYear || (yData.year === currentYear && idx > currentMonth)) return;
+                
+                // Ignore months prior to the Start Date
+                if (shop.startYear && (yData.year < shop.startYear || (yData.year === shop.startYear && idx < shop.startMonth))) return;
+
                 const due = getMonthDue(shop, yData.year, idx).total;
                 if (!mStatus || mStatus.state === 'PENDING') {
                     totalPending += due;
@@ -900,7 +836,12 @@
                 const yData = shop.years.find(y => y.year === currentYear);
                 if(yData) {
                     yData.months.forEach((mStatus, idx) => {
+                        // Ignore future months in expected calc
                         if(idx > currentMonth) return;
+                        
+                        // Ignore pre-tenancy months in expected calc
+                        if (shop.startYear && (currentYear < shop.startYear || (currentYear === shop.startYear && idx < shop.startMonth))) return;
+
                         const due = getMonthDue(shop, currentYear, idx).total;
                         totalExpected += due;
                         if(mStatus && mStatus.state === 'PAID') totalCollected += due;
@@ -933,7 +874,7 @@
 
     function switchBento(type) {
         document.querySelectorAll('.bento-tab').forEach(t => {
-            if (t.innerText.toLowerCase().includes(type)) {
+            if (t.innerText.toLowerCase().includes(type.split(' ')[0])) {
                 t.classList.add('active');
             } else {
                 t.classList.remove('active');
@@ -943,7 +884,7 @@
         const container = document.getElementById('bento-content');
         container.innerHTML = '';
 
-        if(type === 'rank') {
+        if(type.includes('rank') && !type.includes('months')) {
             const sorted = shops.map(s => ({ ...s, pending: calculateShopArrears(s).totalPending }))
                                 .filter(s => s.pending > 0 && s.status === 'active')
                                 .sort((a,b) => b.pending - a.pending);
@@ -955,7 +896,19 @@
                 </div>`;
             });
         } 
-        else if (type === 'deposits') {
+        else if (type.includes('months')) {
+            const sorted = shops.map(s => ({ ...s, stats: calculateShopArrears(s) }))
+                                .filter(s => s.stats.missedCount > 0 && s.status === 'active')
+                                .sort((a,b) => b.stats.missedCount - a.stats.missedCount);
+            
+            if(sorted.length === 0) container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--status-paid); font-weight:800; font-size:1.2rem;">No Missed Months!</div>`;
+            sorted.forEach(s => {
+                container.innerHTML += `<div class="glass-panel list-item" style="margin-bottom:12px;">
+                    <span>${s.name}</span><span style="color:var(--status-pending)">${s.stats.missedCount} Month(s)</span>
+                </div>`;
+            });
+        }
+        else if (type.includes('deposits')) {
             let total = 0;
             let list = '';
             shops.forEach(s => {
@@ -970,6 +923,9 @@
             let breakdown = shops.map(s => {
                 let sCol = 0;
                 s.years.forEach(y => y.months.forEach((m, idx) => {
+                    // Ignore pre-tenancy months for fair revenue % weighting
+                    if (s.startYear && (y.year < s.startYear || (y.year === s.startYear && idx < s.startMonth))) return;
+                    
                     if(m && m.state === 'PAID') sCol += getMonthDue(s, y.year, idx).total;
                     if(m && m.state === 'PARTIAL') sCol += m.paid;
                 }));
@@ -1024,6 +980,8 @@
             contact: document.getElementById('add-contact').value,
             side: document.getElementById('add-side').value,
             status: document.getElementById('add-status').value,
+            startYear: new Date().getFullYear(),
+            startMonth: new Date().getMonth(),
             years: [{ year: new Date().getFullYear(), months: Array(12).fill(null) }],
             increments: []
         };
@@ -1056,21 +1014,29 @@
             let mHtml = '';
             yData.months.forEach((mStatus, i) => {
                 let isFuture = (yData.year > curY) || (yData.year === curY && i > curM);
+                let isPreTenancy = false;
+                if (shop.startYear && (yData.year < shop.startYear || (yData.year === shop.startYear && i < shop.startMonth))) {
+                    isPreTenancy = true;
+                }
+
                 let due = getMonthDue(shop, yData.year, i).total;
                 let badge = isFuture ? '<span class="status s-future">-</span>' : '<span class="status s-pending">PENDING</span>';
                 let subtext = `Due: ₹${due}`;
 
-                if(mStatus) {
+                if (isPreTenancy) {
+                    badge = '<span class="status s-future">N/A</span>';
+                    subtext = 'Pre-Tenancy';
+                } else if(mStatus) {
                     if(mStatus.state === 'PAID') { badge = '<span class="status s-paid">PAID</span>'; subtext = `${mStatus.date} • ${mStatus.mode}`; }
                     if(mStatus.state === 'PARTIAL') { badge = '<span class="status s-partial">PARTIAL</span>'; subtext = `Paid: ₹${mStatus.paid} | Rem: ₹${due - mStatus.paid}`; }
                 }
 
-                mHtml += `<div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--glass-border); cursor:${isFuture?'default':'pointer'}" ${isFuture?'':`onclick="openPayment(${yData.year}, ${i})"`}>
-                    <div style="font-weight:700; font-size:1.05rem;">${monthNames[i]}</div>
+                mHtml += `<div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--glass-border); cursor:${isFuture || isPreTenancy ? 'default':'pointer'}" ${isFuture || isPreTenancy ? '' : `onclick="openPayment(${yData.year}, ${i})"`}>
+                    <div style="font-weight:700; font-size:1.05rem; opacity:${isPreTenancy ? '0.4' : '1'};">${monthNames[i]}</div>
                     <div style="text-align:right;">${badge}<div style="font-size:0.8rem; color:var(--text-sub); margin-top:6px; font-weight:600;">${subtext}</div></div>
                 </div>`;
             });
-            // TACTICAL RED 'X' DELETE YEAR BUTTON ALIGNED RIGHT WITH AMBIENT GRADIENT
+            
             container.innerHTML += `<div class="glass-panel" style="margin-bottom:20px; overflow:hidden; border:1px solid var(--glass-border); box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
                 <div style="padding:14px 20px; font-weight:900; background:linear-gradient(90deg, rgba(79, 70, 229, 0.15), rgba(0,0,0,0.1)); border-bottom:1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center; font-size:1.2rem;">
                     <span style="color:var(--accent-mint);">${yData.year}</span>
@@ -1100,45 +1066,6 @@
         saveData(); openLedger(shop.id);
     }
 
-    function openShopSettings() {
-        const shop = shops.find(s => s.id === appState.activeShopId);
-        document.getElementById('set-base-rent').value = shop.baseRent || 0;
-        document.getElementById('set-base-gst').value = shop.gst || 0;
-        document.getElementById('set-inc-year').value = '';
-        document.getElementById('set-inc-month').value = '0';
-        document.getElementById('set-inc-rent').value = '';
-        document.getElementById('set-inc-gst').value = '';
-        openModal('modal-shop-settings');
-    }
-
-    function saveShopSettings() {
-        const shop = shops.find(s => s.id === appState.activeShopId);
-        shop.baseRent = parseFloat(document.getElementById('set-base-rent').value) || 0;
-        shop.gst = parseFloat(document.getElementById('set-base-gst').value) || 0;
-
-        const incYear = parseInt(document.getElementById('set-inc-year').value);
-        const incMonth = parseInt(document.getElementById('set-inc-month').value);
-        const incRent = parseFloat(document.getElementById('set-inc-rent').value);
-        const incGst = parseFloat(document.getElementById('set-inc-gst').value);
-
-        if (!shop.rentChanges) shop.rentChanges = [];
-        if (!shop.gstChanges) shop.gstChanges = [];
-
-        if (incYear && !isNaN(incMonth)) {
-            // Overwrite logic: Clear out any increments ON OR AFTER this new date to reset behavior
-            shop.rentChanges = shop.rentChanges.filter(c => c.year < incYear || (c.year === incYear && c.month < incMonth));
-            shop.gstChanges = shop.gstChanges.filter(c => c.year < incYear || (c.year === incYear && c.month < incMonth));
-
-            if (!isNaN(incRent)) shop.rentChanges.push({ year: incYear, month: incMonth, amount: incRent });
-            if (!isNaN(incGst)) shop.gstChanges.push({ year: incYear, month: incMonth, amount: incGst });
-        }
-
-        saveData();
-        closeModal('modal-shop-settings');
-        openLedger(shop.id);
-        if(appState.activeTab === 'home') renderDashboard();
-    }
-
     function deleteActiveShop() {
         if(confirm("Delete this shop permanently?")) {
             const shopId = appState.activeShopId;
@@ -1162,6 +1089,11 @@
         document.getElementById('edit-shop-rent').value = activeDue.rent;
         document.getElementById('edit-shop-gst').value = activeDue.gst;
         document.getElementById('edit-shop-deposit').value = shop.deposit || 0;
+        
+        // Tenancy Start fields (default to creation year or current year)
+        document.getElementById('edit-start-year').value = shop.startYear || now.getFullYear();
+        document.getElementById('edit-start-month').value = shop.startMonth !== undefined ? shop.startMonth : 0; 
+        
         document.getElementById('inc-year').value = now.getFullYear();
         document.getElementById('inc-month').value = now.getMonth();
         document.getElementById('inc-rent').value = '';
@@ -1170,30 +1102,38 @@
         openModal('modal-shop-settings');
     }
 
-    function saveShopIncrement() {
+    function saveShopSettings() {
         const shop = shops.find(s => s.id === appState.activeShopId);
         if(!shop.increments) shop.increments = [];
 
-        // Update security deposit even if initially 0
+        // Save generic settings
         const newDeposit = parseFloat(document.getElementById('edit-shop-deposit').value);
         shop.deposit = isNaN(newDeposit) ? 0 : newDeposit;
         
+        const startYear = parseInt(document.getElementById('edit-start-year').value);
+        const startMonth = parseInt(document.getElementById('edit-start-month').value);
+        if (!isNaN(startYear)) {
+            shop.startYear = startYear;
+            shop.startMonth = startMonth;
+        }
+
+        // Process potential new schedule
         let y = parseInt(document.getElementById('inc-year').value);
         let m = parseInt(document.getElementById('inc-month').value);
         let r = document.getElementById('inc-rent').value;
         let g = document.getElementById('inc-gst').value;
         
-        if (isNaN(y)) return alert("Year required");
-        
-        let existing = shop.increments.find(i => i.year === y && i.month === m);
-        let rentVal = r !== "" ? parseFloat(r) : null;
-        let gstVal = g !== "" ? parseFloat(g) : null;
+        if (!isNaN(y)) {
+            let existing = shop.increments.find(i => i.year === y && i.month === m);
+            let rentVal = r !== "" ? parseFloat(r) : null;
+            let gstVal = g !== "" ? parseFloat(g) : null;
 
-        if (existing) {
-            if (rentVal !== null) existing.rent = rentVal;
-            if (gstVal !== null) existing.gst = gstVal;
-        } else if (rentVal !== null || gstVal !== null) {
-            shop.increments.push({ year: y, month: m, rent: rentVal, gst: gstVal });
+            if (existing) {
+                if (rentVal !== null) existing.rent = rentVal;
+                if (gstVal !== null) existing.gst = gstVal;
+            } else if (rentVal !== null || gstVal !== null) {
+                shop.increments.push({ year: y, month: m, rent: rentVal, gst: gstVal });
+            }
         }
         
         saveData();
@@ -1304,15 +1244,6 @@
         setTimeout(()=>openLedger(shop.id), 400);
     }
 
-    function revokePayment() {
-        const shop = shops.find(s => s.id === appState.activeShopId);
-        const yData = shop.years.find(y => y.year === appState.payYear);
-        yData.months[appState.payMonthIdx] = null; 
-        saveData();
-        closeModal('modal-payment');
-        setTimeout(()=>openLedger(shop.id), 400);
-    }
-
     /* =========================================================================
        THREE.JS ADVANCED 3D TACTICAL MAP (APPLE MAPS STYLE)
        ========================================================================= */
@@ -1335,8 +1266,8 @@
         const ctx = canvas.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
         grad.addColorStop(0, topColorStr);
-        grad.addColorStop(0.5, topColorStr); // Top 50% remains solid status color
-        grad.addColorStop(1, bottomColorStr); // Bottom 50% fades to tactical grey
+        grad.addColorStop(0.5, topColorStr); 
+        grad.addColorStop(1, bottomColorStr);
         ctx.fillStyle = grad;
         ctx.fillRect(0,0,64,256);
         const tex = new THREE.CanvasTexture(canvas);
@@ -1347,9 +1278,8 @@
     function init3D() {
         const container = document.getElementById('three-canvas');
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050507, 0.003); // Deep space fog
+        scene.fog = new THREE.FogExp2(0x050507, 0.003); 
         
-        // Straight down perspective looking along the Z axis
         camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 2500);
 
         renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -1357,14 +1287,12 @@
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        // Tactical Lighting
         const ambient = new THREE.AmbientLight(0xffffff, 0.5);
         scene.add(ambient);
         const dirLight = new THREE.DirectionalLight(0xffffff, 1);
-        dirLight.position.set(50, 150, 50); // Light from above front
+        dirLight.position.set(50, 150, 50);
         scene.add(dirLight);
 
-        // Prominent Military Avenue / Road
         const roadGeo = new THREE.PlaneGeometry(35, 4000);
         const roadMat = new THREE.MeshStandardMaterial({ color: 0x0D0F14, roughness: 0.9, metalness: 0.1 });
         const road = new THREE.Mesh(roadGeo, roadMat);
@@ -1372,20 +1300,18 @@
         road.position.set(0, 0, 1000);
         scene.add(road);
 
-        // Holographic Road Grid
         const gridHelper = new THREE.GridHelper(4000, 200, 0x4F46E5, 0x1A1B26);
         gridHelper.position.y = 0.5;
         gridHelper.position.z = 1000;
         scene.add(gridHelper);
 
-        // Tactical Data Dots (Reduced to 10% - 150 particles)
         const particleGeo = new THREE.BufferGeometry();
         const particleCount = 150;
         const posArray = new Float32Array(particleCount * 3);
         for(let i=0; i<particleCount*3; i+=3) {
-            posArray[i] = (Math.random() - 0.5) * 800; // x spread
-            posArray[i+1] = Math.random() * 80;        // y height
-            posArray[i+2] = Math.random() * 2000;      // z depth
+            posArray[i] = (Math.random() - 0.5) * 800; 
+            posArray[i+1] = Math.random() * 80;        
+            posArray[i+2] = Math.random() * 2000;      
         }
         particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
         const particleMat = new THREE.PointsMaterial({ size: 2.5, color: 0x00E676, transparent: true, opacity: 0.6 });
@@ -1395,16 +1321,13 @@
         raycaster = new THREE.Raycaster();
         mouse = new THREE.Vector2();
 
-        // Interaction (Scroll / Swipe Up to move forward)
         const viewEl = document.getElementById('view-rent');
         
         const handleDragStart = (y) => { isDragging = true; previousY = y; };
         const handleDragMove = (y) => {
             if(isDragging) {
                 let delta = y - previousY;
-                // Swiping UP (negative delta) increases targetZ (camera moves backwards to reveal lower shops)
                 targetZ -= delta * 0.7; 
-                // Clamp bounds
                 if (targetZ < -50) targetZ = -50;
                 if (targetZ > maxZ + 100) targetZ = maxZ + 100;
                 previousY = y;
@@ -1421,9 +1344,8 @@
         viewEl.addEventListener('mouseup', handleDragEnd);
         viewEl.addEventListener('mouseleave', handleDragEnd);
 
-        // Click to open ledger
         viewEl.addEventListener('click', (e) => {
-            if(Math.abs(targetZ - currentZ) > 3) return; // Prevent click while scrolling
+            if(Math.abs(targetZ - currentZ) > 3) return; 
             let rect = renderer.domElement.getBoundingClientRect();
             mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1450,7 +1372,6 @@
     function update3DStreet() {
         if(!is3DInit) init3D();
         
-        // Clear old meshes
         shopMeshes.forEach(mesh => {
             scene.remove(mesh.userData.groupRef);
         });
@@ -1461,7 +1382,7 @@
         let rightZ = 80;
 
         shops.forEach(shop => {
-            let topColorStr = '#10B981'; // Mint Green
+            let topColorStr = '#10B981'; 
             let statusName = 'paid';
             if(shop.status === 'vacant') { topColorStr = '#475569'; statusName = 'vacant'; }
             else {
@@ -1475,14 +1396,12 @@
 
             const group = new THREE.Group();
 
-            // 1. Plinth Base (Dark Tactical Grey)
             const plinthGeo = new THREE.BoxGeometry(18, 3, 18);
             const darkMat = new THREE.MeshStandardMaterial({ color: 0x18181B, roughness: 0.9 });
             const plinth = new THREE.Mesh(plinthGeo, darkMat);
             plinth.position.y = 1.5;
             group.add(plinth);
 
-            // 2. Main Body with Seamless Gradient
             const bodyGeo = new THREE.BoxGeometry(16, 12, 16);
             const gradTexture = createGradientTexture(topColorStr, '#18181B');
             const bodyMat = new THREE.MeshStandardMaterial({ map: gradTexture, roughness: 0.5, metalness: 0.2 });
@@ -1490,13 +1409,11 @@
             body.position.y = 9; 
             group.add(body);
 
-            // 3. Emissive Windows
             const isLeft = shop.side === 'left';
             const winGeo = new THREE.PlaneGeometry(10, 4);
             const winMat = new THREE.MeshBasicMaterial({ color: topColorStr, transparent: true, opacity: 0.8 });
             const windowMesh = new THREE.Mesh(winGeo, winMat);
             windowMesh.position.y = 7;
-            // Place window facing the street (X axis)
             if(isLeft) {
                 windowMesh.position.x = 8.1;
                 windowMesh.rotation.y = Math.PI / 2;
@@ -1506,26 +1423,21 @@
             }
             group.add(windowMesh);
 
-            // 4. Roof Cornice (Glowing)
             const roofGeo = new THREE.BoxGeometry(18, 1.5, 18);
             const roofMat = new THREE.MeshStandardMaterial({ color: topColorStr, emissive: topColorStr, emissiveIntensity: 0.4 });
             const roof = new THREE.Mesh(roofGeo, roofMat);
             roof.position.y = 15.75; 
             group.add(roof);
 
-            // Positioning on Avenue (closer to center, smaller spacing)
             group.position.x = isLeft ? -22 : 22;
             group.position.z = isLeft ? leftZ : rightZ;
             
-            // Spacing down the road
             if(isLeft) leftZ += 75; else rightZ += 75;
 
-            // Use the main body for raycasting clicks
             body.userData = { shopId: shop.id, name: shop.name, groupRef: group };
             scene.add(group);
             shopMeshes.push(body); 
 
-            // Add Tactical HTML Label
             const label = document.createElement('div');
             label.className = `shop-3d-label ${statusName}`;
             let innerHTML = shop.name;
@@ -1538,10 +1450,7 @@
             body.userData.labelEl = label;
         });
 
-        // Compute max scroll bound
         maxZ = Math.max(leftZ, rightZ);
-        
-        // Reset scroll position
         targetZ = 0;
         currentZ = -50;
     }
@@ -1550,34 +1459,28 @@
         requestAnimationFrame(animate3D);
         if(appState.activeTab !== 'rent') return;
 
-        // Smooth scroll interpolation
         currentZ += (targetZ - currentZ) * 0.08;
         
-        // Camera reversed: Looks from +Z towards -Z. 
-        // Shop 1 (Z=80) is further from camera (Top of screen). Newer shops (Z=155+) are closer (Bottom).
         camera.position.set(0, 110, currentZ + 120);
         camera.lookAt(0, 0, currentZ - 40);
 
-        // Animate tactical particles backwards towards camera
         if (particleMesh) {
             particleMesh.position.z += 0.8;
             if(particleMesh.position.z > 1000) particleMesh.position.z = -500;
         }
 
-        // Update HTML Labels projection
         const canvas = renderer.domElement;
         const widthHalf = canvas.clientWidth / 2;
         const heightHalf = canvas.clientHeight / 2;
 
         shopMeshes.forEach(mesh => {
             let pos = mesh.userData.groupRef.position.clone();
-            pos.y += 22; // Hover label well above roof
+            pos.y += 22; 
             pos.project(camera);
             
             let x = (pos.x * widthHalf) + widthHalf;
             let y = -(pos.y * heightHalf) + heightHalf;
             
-            // Hide if behind camera or out of bounds
             if(pos.z > 1 || y < -50 || y > canvas.clientHeight + 50) {
                 mesh.userData.labelEl.style.display = 'none';
             } else {
@@ -1609,13 +1512,14 @@
                     let lastNotified = shop.lastNotified || 0;
                     if ((nowMs - lastNotified) >= repeatMs) {
                         
-                        // Find the oldest pending month for this specific shop
                         let oldestYear = null;
                         let oldestMonthIdx = null;
                         
                         shop.years.forEach(yData => {
                             yData.months.forEach((mStatus, idx) => {
                                 if (yData.year > currentYear || (yData.year === currentYear && idx > currentMonth)) return;
+                                if (shop.startYear && (yData.year < shop.startYear || (yData.year === shop.startYear && idx < shop.startMonth))) return;
+
                                 if (!mStatus || mStatus.state === 'PENDING' || mStatus.state === 'PARTIAL') {
                                     if (oldestYear === null || yData.year < oldestYear || (yData.year === oldestYear && idx < oldestMonthIdx)) {
                                         oldestYear = yData.year;
@@ -1630,7 +1534,6 @@
                             dateStr = ` from ${monthNames[oldestMonthIdx]} ${oldestYear}`;
                         }
 
-                        // Send individual notification for this shop
                         new Notification("Rent Manager Arrears Alert", {
                             body: `${shop.name} pending rent is ₹${stats.totalPending.toLocaleString()}${dateStr}.`
                         });
@@ -1651,7 +1554,6 @@
     updateAmbientGlow(settings.ambientGlow ?? 50);
     renderDashboard();
     
-    // Check notifications passively on launch and process sync queue
     setTimeout(() => {
         checkNotifications();
         processSyncQueue();
